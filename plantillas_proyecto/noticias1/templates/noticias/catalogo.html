@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block titulo %}Catálogo{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 m-0">Catálogo de noticias</h1>
+  <div>
+    <a href="{% url 'post_new' %}" class="btn btn-success">+ Nuevo post</a>
+    <a href="{% url 'post_list' %}" class="btn btn-outline-secondary">Ver como lista</a>
+  </div>
+</div>
+
+<!-- ======================= ALERTS ======================= -->
+{% if user.is_superuser %}
+  <div class="alert alert-warning">
+    <strong>Modo administrador:</strong> puedes editar y eliminar cualquier publicación.
+  </div>
+{% else %}
+  <div class="alert alert-info">
+    Puedes leer y publicar noticias. Solo un administrador puede editarlas o eliminarlas.
+  </div>
+{% endif %}
+
+<!-- ============== CARDS DEL PANEL (estadísticas) ============== -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card text-bg-primary shadow-sm h-100">
+      <div class="card-body">
+        <h5 class="card-title">Publicaciones</h5>
+        <p class="card-text stat-number">{{ total_posts }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-bg-success shadow-sm h-100">
+      <div class="card-body">
+        <h5 class="card-title">Mis publicaciones</h5>
+        <p class="card-text stat-number">{{ mis_posts }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-bg-dark shadow-sm h-100">
+      <div class="card-body">
+        <h5 class="card-title">Usuarios registrados</h5>
+        <p class="card-text stat-number">{{ total_usuarios }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============== CARDS DE CADA PUBLICACIÓN (hechas con React) ============== -->
+<!-- React "monta" el componente <Catalogo /> dentro de este div -->
+<div id="react-catalogo" data-api-url="{% url 'posts_api' %}">
+  <div class="text-center text-body-secondary py-5">
+    <div class="spinner-border" role="status"></div>
+    <p class="mt-2">Cargando catálogo...</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% load static %}
+<!-- React 18 + ReactDOM (por CDN, sin instalar Node) -->
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<!-- Babel traduce el JSX directamente en el navegador -->
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+<!-- Nuestro componente de React -->
+<script type="text/babel" data-presets="react" src="{% static 'js/react/catalogo.jsx' %}"></script>
+{% endblock %}

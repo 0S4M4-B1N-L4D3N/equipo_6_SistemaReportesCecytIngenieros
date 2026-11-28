@@ -1,0 +1,41 @@
+/* ===== Estilos propios del proyecto (se cargan después de Bootstrap) ===== */
+body {
+  background-color: #f4f6f9;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main { flex: 1; }
+
+/* Cards con efecto al pasar el mouse */
+.card-hover {
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15) !important;
+}
+
+/* Números grandes en las cards del panel */
+.stat-number {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Errores de formularios de Django (<ul class="errorlist">) */
+.errorlist {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: .5rem;
+  color: var(--bs-danger);
+  font-size: .9rem;
+}
+
+/* Textos de ayuda de los formularios de Django */
+.helptext, form .helptext ul {
+  display: block;
+  font-size: .8rem;
+  color: var(--bs-secondary-color);
+}
