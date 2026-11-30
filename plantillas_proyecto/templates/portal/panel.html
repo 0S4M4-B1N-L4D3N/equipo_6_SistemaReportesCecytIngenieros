@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block titulo %}Mi panel{% endblock %}
+{% block content %}
+<h1 class="h4 mb-4">Panel de usuario: <span class="texto-rosa">({{ user.first_name|default:user.username }})</span></h1>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="tarjeta p-3 h-100 d-flex flex-column">
+      <span class="etiqueta-chica">Mis problemas reportados</span>
+      <span class="numero-grande my-2">{{ num_incidencias }}</span>
+      <div class="mt-auto pt-3"><a href="{% url 'reportes' %}" class="btn btn-linea btn-sm">Gestionar reportes</a></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="tarjeta p-3 h-100 d-flex flex-column">
+      <span class="etiqueta-chica">Mis sugerencias verdes</span>
+      <span class="numero-grande my-2">{{ num_sugerencias }}</span>
+      <div class="mt-auto pt-3"><a href="{% url 'sugerencias' %}" class="btn btn-linea btn-sm">Añadir sugerencia</a></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <a href="{% url 'servicios' %}" class="tarjeta tarjeta-link">
+      <span class="icono-rosa"><i class="bi bi-gear"></i></span>
+      <span class="d-flex justify-content-between align-items-center">Catálogo de servicios <i class="bi bi-arrow-right"></i></span>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'ubicaciones' %}" class="tarjeta tarjeta-link">
+      <span class="icono-rosa"><i class="bi bi-map"></i></span>
+      <span class="d-flex justify-content-between align-items-center">Ubicaciones del campus <i class="bi bi-arrow-right"></i></span>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'perfil' %}" class="tarjeta tarjeta-link">
+      <span class="icono-rosa"><i class="bi bi-person-gear"></i></span>
+      <span class="d-flex justify-content-between align-items-center">Configuración del perfil <i class="bi bi-arrow-right"></i></span>
+    </a>
+  </div>
+</div>
+
+{% if user.is_superuser %}
+  <div class="alert alert-light border mt-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <span><i class="bi bi-shield-lock"></i> Tienes permisos de administrador.</span>
+    <a href="{% url 'adm_estadisticas' %}" class="btn btn-oscuro btn-sm">Ir a administración</a>
+  </div>
+{% endif %}
+{% endblock %}

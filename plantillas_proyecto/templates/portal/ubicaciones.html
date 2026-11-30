@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block titulo %}Ubicaciones{% endblock %}
+{% block content %}
+<h1 class="h4 d-flex align-items-center gap-2 mb-4"><span class="icono-rosa"><i class="bi bi-map"></i></span> Mapa de ubicaciones del complejo</h1>
+<div class="row g-3">
+  {% for u in ubicaciones %}
+    <div class="col-md-6">
+      <div class="tarjeta p-3 h-100">
+        <div class="d-flex gap-2 pb-3 border-bottom">
+          <i class="bi bi-geo-alt text-body-secondary"></i>
+          <div>
+            <h2 class="h6 mb-0">{{ u.nombre }}</h2>
+            <span class="etiqueta-chica">{{ u.direccion }}</span>
+          </div>
+        </div>
+        <p class="small text-body-secondary mt-3 mb-0">{{ u.descripcion }}</p>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12"><div class="alert alert-light border">No hay ubicaciones registradas.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

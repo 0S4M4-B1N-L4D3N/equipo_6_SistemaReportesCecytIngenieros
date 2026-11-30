@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block titulo %}Servicios{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <h1 class="h4 m-0">Servicios disponibles</h1>
+
+  <!-- Buscador: manda ?q=texto a la misma página -->
+  <form method="get" class="d-flex gap-2">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Buscar servicio…">
+    <button type="submit" class="btn btn-oscuro">Buscar</button>
+  </form>
+</div>
+
+<div class="row g-3">
+  {% for s in servicios %}
+    <div class="col-md-6">
+      <div class="tarjeta p-3 h-100 d-flex gap-3">
+        <span class="icono-rosa grande"><i class="bi bi-gear"></i></span>
+        <div>
+          <h2 class="h6 mb-1">{{ s.nombre }} <span class="estado estado-resuelto ms-1">Disponible</span></h2>
+          <p class="etiqueta-chica mb-2">{{ s.descripcion }}</p>
+          <a href="{% url 'reportes' %}" class="btn btn-linea btn-sm">Reportar un problema</a>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-body-secondary">No se encontró ningún servicio.</p>
+  {% endfor %}
+</div>
+{% endblock %}

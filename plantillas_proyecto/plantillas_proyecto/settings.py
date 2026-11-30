@@ -39,10 +39,11 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "cuentas1",
     "noticias1",
+    "portal",
 ]
 LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'catalogo'
-LOGOUT_REDIRECT_URL = 'login'
+LOGIN_REDIRECT_URL = 'panel'
+LOGOUT_REDIRECT_URL = 'home'
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

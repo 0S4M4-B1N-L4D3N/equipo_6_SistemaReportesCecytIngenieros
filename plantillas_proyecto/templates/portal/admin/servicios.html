@@ -1,0 +1,35 @@
+{% extends 'portal/admin/base_admin.html' %}
+{% block titulo %}Servicios{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h4 m-0">Catálogo operativo de servicios</h1>
+  <a href="{% url 'adm_servicio_nuevo' %}" class="btn btn-oscuro btn-sm"><i class="bi bi-plus-lg"></i> Nuevo servicio</a>
+</div>
+<div class="tarjeta">
+  <table class="table tabla">
+    <thead>
+      <tr><th>ID</th><th>Nombre</th><th>Descripción</th><th>Estado</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+      {% for s in servicios %}
+        <tr>
+          <td>{{ s.pk }}</td>
+          <td class="fw-semibold">{{ s.nombre }}</td>
+          <td class="small">{{ s.descripcion|truncatechars:60 }}</td>
+          <td>
+            {% if s.activo %}<span class="estado estado-resuelto">Activo</span>
+            {% else %}<span class="estado estado-protegido">Inactivo</span>{% endif %}
+          </td>
+          <td class="acciones">
+            <a href="{% url 'adm_servicio_editar' s.pk %}" class="btn-icono" title="Editar"><i class="bi bi-pencil-square"></i></a>
+            <form method="post" action="{% url 'adm_servicio_eliminar' s.pk %}" onsubmit="return confirm('¿Eliminar este servicio?')">
+              {% csrf_token %}
+              <button type="submit" class="btn-icono peligro" title="Eliminar"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

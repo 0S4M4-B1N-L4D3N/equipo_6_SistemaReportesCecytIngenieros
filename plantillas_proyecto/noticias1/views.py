@@ -76,29 +76,3 @@ class CatalogoView(LoginRequiredMixin, ListView):
     context['total_usuarios'] = get_user_model().objects.count()
     return context
 
-
-# ===================== API JSON para React =====================
-from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse
-from django.urls import reverse
-
-
-@login_required
-def posts_api(request):
-  """Devuelve los posts en JSON. La usa el componente de React del catálogo."""
-  posts = Post.objects.select_related('autor')
-  data = [
-    {
-      'id': p.pk,
-      'titulo': p.titulo,
-      'contenido': p.contenido,
-      'autor': p.autor.username if p.autor else None,
-      'es_mio': p.autor_id == request.user.pk,
-      'fecha': p.fecha.isoformat(),
-      'url_detalle': reverse('post_detail', args=[p.pk]),
-      'url_editar': reverse('post_edit', args=[p.pk]),
-      'url_eliminar': reverse('post_delete', args=[p.pk]),
-    }
-    for p in posts
-  ]
-  return JsonResponse({'posts': data, 'es_admin': request.user.is_superuser})

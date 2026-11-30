@@ -48,23 +48,36 @@
   </div>
 </div>
 
-<!-- ============== CARDS DE CADA PUBLICACIÓN (hechas con React) ============== -->
-<!-- React "monta" el componente <Catalogo /> dentro de este div -->
-<div id="react-catalogo" data-api-url="{% url 'posts_api' %}">
-  <div class="text-center text-body-secondary py-5">
-    <div class="spinner-border" role="status"></div>
-    <p class="mt-2">Cargando catálogo...</p>
-  </div>
+<!-- ============== CARDS DE CADA PUBLICACIÓN ============== -->
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+  {% for post in posts %}
+    <div class="col">
+      <div class="card shadow-sm h-100 card-hover">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span class="badge bg-secondary">{{ post.autor.username|default:"sin autor" }}</span>
+          {% if post.autor == user %}<span class="badge bg-success">Tuyo</span>{% endif %}
+        </div>
+        <div class="card-body">
+          <h5 class="card-title">{{ post.titulo }}</h5>
+          <p class="card-text">{{ post.contenido|truncatewords:25 }}</p>
+        </div>
+        <div class="card-footer bg-transparent d-flex flex-wrap gap-2 align-items-center">
+          <a href="{% url 'post_detail' post.pk %}" class="btn btn-primary btn-sm">Leer más</a>
+          {% if user.is_superuser %}
+            <a href="{% url 'post_edit' post.pk %}" class="btn btn-warning btn-sm">Editar</a>
+            <a href="{% url 'post_delete' post.pk %}" class="btn btn-danger btn-sm">Eliminar</a>
+          {% endif %}
+          <small class="text-body-secondary ms-auto">{{ post.fecha|date:"d/m/Y" }}</small>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="alert alert-secondary mb-0">
+        Todavía no hay publicaciones.
+        <a href="{% url 'post_new' %}" class="alert-link">¡Crea la primera!</a>
+      </div>
+    </div>
+  {% endfor %}
 </div>
-{% endblock %}
-
-{% block scripts %}
-{% load static %}
-<!-- React 18 + ReactDOM (por CDN, sin instalar Node) -->
-<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<!-- Babel traduce el JSX directamente en el navegador -->
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-<!-- Nuestro componente de React -->
-<script type="text/babel" data-presets="react" src="{% static 'js/react/catalogo.jsx' %}"></script>
 {% endblock %}

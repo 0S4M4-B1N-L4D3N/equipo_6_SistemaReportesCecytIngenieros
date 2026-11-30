@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block layout %}
+<div class="admin-layout">
+  <!-- ========================= BARRA LATERAL ========================= -->
+  <aside class="sidebar">
+    <div class="titulo-seccion">ADMINISTRACIÓN</div>
+    <a href="{% url 'adm_estadisticas' %}" class="{% if seccion == 'estadisticas' %}active{% endif %}"><i class="bi bi-clock-history"></i> Estadísticas</a>
+    <a href="{% url 'adm_usuarios' %}" class="{% if seccion == 'usuarios' %}active{% endif %}"><i class="bi bi-people"></i> Usuarios</a>
+    <a href="{% url 'adm_servicios' %}" class="{% if seccion == 'servicios' %}active{% endif %}"><i class="bi bi-clipboard"></i> Servicios</a>
+    <a href="{% url 'adm_problemas' %}" class="{% if seccion == 'problemas' %}active{% endif %}"><i class="bi bi-exclamation-triangle"></i> Problemas</a>
+    <a href="{% url 'adm_ubicaciones' %}" class="{% if seccion == 'ubicaciones' %}active{% endif %}"><i class="bi bi-geo-alt"></i> Ubicaciones</a>
+    <a href="{% url 'adm_sugerencias' %}" class="{% if seccion == 'sugerencias' %}active{% endif %}"><i class="bi bi-lightbulb"></i> Sugerencias</a>
+    <div class="volver">
+      <a href="{% url 'panel' %}"><i class="bi bi-arrow-return-left"></i> Volver al portal</a>
+    </div>
+  </aside>
+
+  <section class="admin-contenido">
+    {% include 'parciales/mensajes.html' %}
+    {% block content %}{% endblock %}
+  </section>
+</div>
+{% endblock %}
