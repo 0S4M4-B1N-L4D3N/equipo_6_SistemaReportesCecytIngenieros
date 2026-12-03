@@ -2,6 +2,12 @@
 //  Panel del usuario (/panel)
 //  Tarjetas con contadores de GET /api/resumen/: reportes, sugerencias y conducta.
 //  El texto cambia según el rol (alumno, docente, tutor o administrador).
+//
+//  CÓMO FUNCIONA
+//  1. Se dibuja de inmediato con guiones (–) en los contadores.
+//  2. useEffect pide /api/resumen/ al abrir la página.
+//  3. Cuando llega la respuesta, setResumen guarda los números y React vuelve a dibujar.
+//  Django ya calcula qué contar según el rol; aquí solo cambian los textos.
 // =====================================================================
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -21,17 +27,20 @@ export default function Panel() {
   const tutor = usuario.rol === 'tutor'     // el tutor ve los totales de todos los alumnos
   const [resumen, setResumen] = useState({ incidencias: '–', sugerencias: '–', conducta: '–' })
 
+  // [] = solo una vez al abrir la página. Si falla, se quedan los guiones (catch vacío)
   useEffect(() => {
     api('/resumen/').then(setResumen).catch(() => {})
   }, [])
 
   return (
     <>
+      {/* {' '} agrega un espacio que JSX quitaría al cambiar de línea */}
       <h1 className="h4 mb-4">
         Panel de {(usuario.rol_display || 'usuario').toLowerCase()}:{' '}
         <span className="texto-rosa">({usuario.nombre || usuario.username})</span>
       </h1>
 
+      {/* ---- Fila 1: tres tarjetas con contadores (grid de Bootstrap: col-md-4 = un tercio) ---- */}
       <div className="row g-3 mb-3">
         <div className="col-md-4">
           <div className="tarjeta p-3 h-100 d-flex flex-column">
@@ -49,6 +58,7 @@ export default function Panel() {
         </div>
         <div className="col-md-4">
           <div className="tarjeta p-3 h-100 d-flex flex-column">
+            {/* Busca el texto del rol en TEXTO_CONDUCTA; si no está, usa el de admin */}
             <span className="etiqueta-chica">{TEXTO_CONDUCTA[usuario.rol] || TEXTO_CONDUCTA.admin}</span>
             <span className="numero-grande my-2">{resumen.conducta}</span>
             <div className="mt-auto">
@@ -60,6 +70,7 @@ export default function Panel() {
         </div>
       </div>
 
+      {/* ---- Fila 2: accesos directos (toda la tarjeta es un enlace) ---- */}
       <div className="row g-3">
         <div className="col-md-4">
           <Link to="/servicios" className="tarjeta tarjeta-link">
@@ -81,6 +92,7 @@ export default function Panel() {
         </div>
       </div>
 
+      {/* Avisos que solo aparecen para ciertos roles */}
       {tutor && (
         <div className="alert alert-light border mt-4">
           <i className="bi bi-eye"></i> Tu cuenta de tutor es de <strong>solo lectura</strong>: puedes ver los reportes

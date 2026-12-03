@@ -1,6 +1,10 @@
 // =====================================================================
 //  Ubicaciones (/ubicaciones)
 //  Lista de lugares del plantel (GET /api/ubicaciones/).
+//
+//  CÓMO FUNCIONA
+//  El estado empieza en null (= todavía cargando). Cuando llega la lista se guarda
+//  y se dibuja una tarjeta por ubicación. Si la API falla, se usa una lista vacía.
 // =====================================================================
 import { useEffect, useState } from 'react'
 import { api } from '../api'
@@ -13,6 +17,7 @@ export default function Ubicaciones() {
     api('/ubicaciones/').then(setUbicaciones).catch(() => setUbicaciones([]))
   }, [])
 
+  // Mientras sea null, solo se muestra el indicador de carga
   if (!ubicaciones) return <Cargando />
 
   return (

@@ -1,3 +1,4 @@
+"""Configuración de la app portal. Django la carga porque está en INSTALLED_APPS (settings.py)."""
 from django.apps import AppConfig
 
 

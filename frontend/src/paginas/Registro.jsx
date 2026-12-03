@@ -2,6 +2,13 @@
 //  Crear cuenta (/registro)
 //  POST /api/auth/registro/. Las cuentas nuevas siempre son de alumno.
 //  Número de control y CURP son opcionales; los errores de Django se muestran bajo cada campo.
+//
+//  CÓMO FUNCIONA
+//  En lugar de un estado por input (como Login), todo el formulario vive en UN objeto
+//  "form". Cada input tiene name="..." igual a la clave del objeto, y una sola función
+//  cambiar() sirve para todos. El objeto se manda tal cual a Django.
+//  La validación la hace Django (noValidate apaga la del navegador): si algo falla,
+//  responde { campo: ['mensaje'] } y cada <Campo> muestra su error.
 // =====================================================================
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -11,10 +18,12 @@ import { Alerta, Campo } from '../componentes/Comunes'
 export default function Registro() {
   const navigate = useNavigate()
   const [form, setForm] = useState({ nombre_completo: '', email: '', contrasena: '', numero_control: '', curp: '' })
-  const [errores, setErrores] = useState({})
-  const [error, setError] = useState(null)
+  const [errores, setErrores] = useState({})     // errores por campo que manda Django
+  const [error, setError] = useState(null)       // mensaje general arriba del formulario
 
   function cambiar(e) {
+    // ...form copia todos los campos; [e.target.name] reemplaza solo el que se escribió.
+    // Ejemplo: si se escribe en el input name="email" queda { ...form, email: 'lo escrito' }
     setForm({ ...form, [e.target.name]: e.target.value })
   }
 
@@ -23,6 +32,7 @@ export default function Registro() {
     setError(null)
     try {
       const respuesta = await api('/auth/registro/', { method: 'POST', datos: form })
+      // Va al login y le pasa el mensaje "Cuenta creada..." (Login.jsx lo muestra en verde)
       navigate('/login', { state: { mensaje: respuesta.detail } })
     } catch (err) {
       setErrores(err.datos || {})
@@ -30,6 +40,7 @@ export default function Registro() {
     }
   }
 
+  // Si el campo tiene error, se agrega la clase is-invalid de Bootstrap (borde rojo)
   const clase = (campo) => 'form-control' + (errores[campo] ? ' is-invalid' : '')
 
   return (
@@ -55,6 +66,7 @@ export default function Registro() {
                    value={form.numero_control} onChange={cambiar} />
           </Campo>
           <Campo etiqueta="CURP (opcional)" id="curp" errores={errores.curp}>
+            {/* text-uppercase solo lo MUESTRA en mayúsculas; Django lo guarda en mayúsculas de verdad */}
             <input id="curp" name="curp" className={clase('curp') + ' text-uppercase'} maxLength={18}
                    value={form.curp} onChange={cambiar} />
           </Campo>

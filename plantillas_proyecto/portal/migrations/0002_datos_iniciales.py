@@ -1,6 +1,13 @@
-"""Datos iniciales del catálogo: servicios y ubicaciones del campus (los del diseño)."""
+"""Datos iniciales del catálogo: servicios y ubicaciones del campus (los del diseño).
+
+Migración de DATOS (no cambia tablas): usa RunPython para ejecutar una función.
+Dentro de una migración los modelos se piden con apps.get_model(...) y no con import,
+porque así se usa la versión del modelo que existía en ESE momento del historial.
+"""
 from django.db import migrations
 
+# (nombre, descripción corta, descripción, icono). La descripción corta y el icono
+# los quitó después la migración 0003, pero aquí se quedan porque en este punto aún existían.
 SERVICIOS = [
     ('Biblioteca', 'Préstamo de libros y sala de estudio',
      'Préstamo de libros, sala de lectura y cubículos de estudio en equipo.', 'book'),
@@ -12,6 +19,7 @@ SERVICIOS = [
      'Asesoría académica, vocacional y personal para alumnos.', 'chat'),
 ]
 
+# (nombre, dirección, descripción)
 UBICACIONES = [
     ('Biblioteca', 'Edificio A, planta baja', 'Sala de lectura, préstamo de libros y cubículos de estudio en equipo.'),
     ('Laboratorio de cómputo', 'Edificio B, segundo piso', 'Equipos para prácticas de programación, diseño y ofimática.'),
@@ -21,6 +29,7 @@ UBICACIONES = [
 
 
 def cargar(apps, schema_editor):
+    # Se ejecuta con "migrate". get_or_create no duplica si ya existe uno con ese nombre.
     Servicio = apps.get_model('portal', 'Servicio')
     Ubicacion = apps.get_model('portal', 'Ubicacion')
     for nombre, corta, larga, icono in SERVICIOS:
@@ -32,6 +41,7 @@ def cargar(apps, schema_editor):
 
 
 def borrar(apps, schema_editor):
+    # Se ejecuta si se deshace la migración (migrate portal 0001): quita lo que cargó cargar()
     apps.get_model('portal', 'Servicio').objects.filter(nombre__in=[s[0] for s in SERVICIOS]).delete()
     apps.get_model('portal', 'Ubicacion').objects.filter(nombre__in=[u[0] for u in UBICACIONES]).delete()
 

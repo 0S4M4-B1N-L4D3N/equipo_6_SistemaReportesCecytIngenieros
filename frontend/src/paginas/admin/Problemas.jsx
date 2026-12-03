@@ -1,6 +1,11 @@
 // =====================================================================
 //  Administración · Problemas
 //  Todos los reportes de problemas. Cambiar estado (PATCH /api/incidencias/<id>/estado/) y borrar.
+//
+//  CÓMO FUNCIONA
+//  Como el usuario es admin, GET /api/incidencias/ devuelve TODOS los reportes.
+//  Cada fila tiene un <select> con el estado: al cambiarlo se manda el PATCH de
+//  inmediato (no hay botón de guardar) y la fila se reemplaza con la respuesta de Django.
 // =====================================================================
 import { useEffect, useState } from 'react'
 import { api, formatearFecha, mensajeDeError } from '../../api'
@@ -24,6 +29,7 @@ export default function Problemas() {
   async function cambiarEstado(inc, estado) {
     try {
       const actualizada = await api(`/incidencias/${inc.id}/estado/`, { method: 'PATCH', datos: { estado } })
+      // map devuelve la misma lista pero con la fila cambiada reemplazada por la versión nueva
       setIncidencias(incidencias.map((x) => (x.id === inc.id ? actualizada : x)))
       setAlerta({ tipo: 'success', texto: `"${inc.titulo}" ahora está: ${actualizada.estado_display}.` })
     } catch (err) {
@@ -58,6 +64,7 @@ export default function Problemas() {
                 <td className="fw-semibold" title={inc.descripcion}>{inc.titulo}</td>
                 <td>{inc.servicio_nombre || '—'}</td>
                 <td>
+                  {/* sel-pendiente / sel-en_proceso / sel-resuelto colorean el select (estilos.css) */}
                   <select className={`form-select form-select-sm select-estado sel-${inc.estado}`}
                           value={inc.estado} onChange={(e) => cambiarEstado(inc, e.target.value)}
                           aria-label={`Estado de ${inc.titulo}`}>

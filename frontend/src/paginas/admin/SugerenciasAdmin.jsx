@@ -1,6 +1,10 @@
 // =====================================================================
 //  Administración · Sugerencias
 //  Todas las sugerencias con su autor; el administrador las puede borrar.
+//
+//  CÓMO FUNCIONA
+//  GET /api/sugerencias/ devuelve TODAS porque el usuario es admin (Django filtra por rol).
+//  Se muestran como tarjetas; el botón de basura llama DELETE y quita la tarjeta.
 // =====================================================================
 import { useEffect, useState } from 'react'
 import { api, formatearFecha, mensajeDeError } from '../../api'
@@ -18,7 +22,7 @@ export default function SugerenciasAdmin() {
     if (!window.confirm(`¿Eliminar la sugerencia "${s.titulo}"?`)) return
     try {
       await api(`/sugerencias/${s.id}/`, { method: 'DELETE' })
-      setSugerencias(sugerencias.filter((x) => x.id !== s.id))
+      setSugerencias(sugerencias.filter((x) => x.id !== s.id))     // quita la tarjeta borrada
     } catch (err) {
       setAlerta({ tipo: 'danger', texto: mensajeDeError(err) })
     }

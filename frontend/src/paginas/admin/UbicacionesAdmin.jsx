@@ -1,6 +1,11 @@
 // =====================================================================
 //  Administración · Ubicaciones
 //  Crear, editar y borrar ubicaciones (/api/ubicaciones/).
+//
+//  CÓMO FUNCIONA
+//  Igual que ServiciosAdmin.jsx: un formulario para crear (POST) y editar (PATCH),
+//  según si "form" tiene id o no. La tabla se actualiza con la respuesta de Django.
+//  Si se borra una ubicación, los reportes que la usaban se quedan sin ubicación (SET_NULL).
 // =====================================================================
 import { useEffect, useState } from 'react'
 import { api, mensajeDeError } from '../../api'
@@ -18,6 +23,7 @@ export default function UbicacionesAdmin() {
     api('/ubicaciones/').then(setUbicaciones)
   }, [])
 
+  // Abre el formulario con una COPIA de la ubicación (editar) o vacío (nueva)
   function abrir(ubicacion) {
     setForm(ubicacion ? { ...ubicacion } : { ...VACIO })
     setErrores({})
@@ -28,6 +34,7 @@ export default function UbicacionesAdmin() {
     try {
       if (form.id) {
         const editada = await api(`/ubicaciones/${form.id}/`, { method: 'PATCH', datos: form })
+        // Reemplaza solo la fila editada
         setUbicaciones(ubicaciones.map((u) => (u.id === editada.id ? editada : u)))
         setAlerta({ tipo: 'success', texto: 'Ubicación actualizada.' })
       } else {

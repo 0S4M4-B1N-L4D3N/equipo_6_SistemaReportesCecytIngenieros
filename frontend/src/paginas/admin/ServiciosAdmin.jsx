@@ -1,6 +1,14 @@
 // =====================================================================
 //  Administración · Servicios
 //  Crear, editar, activar/desactivar y borrar servicios (/api/servicios/).
+//
+//  CÓMO FUNCIONA (el mismo patrón usa UbicacionesAdmin.jsx)
+//  Un solo formulario sirve para crear y para editar. El estado "form" dice qué hacer:
+//    form = null          -> formulario cerrado
+//    form = { sin id }    -> nuevo:  POST  /api/servicios/
+//    form = { id: 3, ...} -> editar: PATCH /api/servicios/3/
+//  Después de guardar, la tabla se actualiza con la respuesta de Django sin volver a pedir la lista.
+//  Como el usuario es admin, Django también devuelve los servicios inactivos.
 // =====================================================================
 import { useEffect, useState } from 'react'
 import { api, mensajeDeError } from '../../api'
@@ -18,6 +26,8 @@ export default function ServiciosAdmin() {
     api('/servicios/').then(setServicios)
   }, [])
 
+  // Abre el formulario: con un servicio para editarlo, o con null para uno nuevo.
+  // { ...servicio } hace una COPIA, así lo que se escribe no cambia la tabla hasta guardar.
   function abrir(servicio) {
     setForm(servicio ? { ...servicio } : { ...VACIO })
     setErrores({})
@@ -32,10 +42,10 @@ export default function ServiciosAdmin() {
         setAlerta({ tipo: 'success', texto: 'Servicio actualizado.' })
       } else {
         const nuevo = await api('/servicios/', { method: 'POST', datos: form })
-        setServicios([...servicios, nuevo])
+        setServicios([...servicios, nuevo])        // el nuevo va al final (la lista está ordenada por id)
         setAlerta({ tipo: 'success', texto: 'Servicio creado.' })
       }
-      setForm(null)
+      setForm(null)                                // cierra el formulario
     } catch (err) {
       setErrores(err.datos || {})
     }
@@ -78,6 +88,7 @@ export default function ServiciosAdmin() {
                         value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })}></textarea>
             </Campo>
             <div className="form-check mb-3">
+              {/* En un checkbox el valor está en e.target.checked (true/false), no en value */}
               <input id="activo" type="checkbox" className="form-check-input"
                      checked={form.activo} onChange={(e) => setForm({ ...form, activo: e.target.checked })} />
               <label className="form-check-label" htmlFor="activo">Activo (visible para los alumnos)</label>
@@ -96,6 +107,7 @@ export default function ServiciosAdmin() {
               <tr key={s.id}>
                 <td>{s.id}</td>
                 <td className="fw-semibold">{s.nombre}</td>
+                {/* Descripciones largas se cortan a 60 caracteres para que la tabla no crezca */}
                 <td className="small">{s.descripcion.length > 60 ? s.descripcion.slice(0, 60) + '…' : s.descripcion}</td>
                 <td>
                   {s.activo

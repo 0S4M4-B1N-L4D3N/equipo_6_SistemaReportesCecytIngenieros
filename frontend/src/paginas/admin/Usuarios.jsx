@@ -2,12 +2,21 @@
 //  Administración · Usuarios
 //  Crear cuentas con tipo y datos escolares (POST /api/usuarios/), cambiar el rol
 //  (PATCH /api/usuarios/<id>/rol/) y borrar cuentas (los administradores no se borran).
+//
+//  CÓMO FUNCIONA
+//  - La tabla viene de GET /api/usuarios/ (solo admin).
+//  - "Nuevo usuario" abre un formulario; al crear, Django valida todo (correo repetido,
+//    contraseña corta, CURP...) y devuelve la cuenta nueva, que se agrega a la tabla.
+//  - El tipo de cuenta se cambia con el <select> de cada fila: el PATCH se manda al instante.
+//  - Las reglas (no cambiarte a ti mismo, no tocar superusuarios, no borrar admins) las
+//    aplica Django; aquí solo se esconden los controles para que no se intente.
 // =====================================================================
 import { useEffect, useState } from 'react'
 import { api, formatearFecha, mensajeDeError } from '../../api'
 import { useAuth } from '../../contexto/AuthContext'
 import { Alerta, Campo, Cargando } from '../../componentes/Comunes'
 
+// Opciones del tipo de cuenta (los valores son los de Perfil.ROLES en cuentas1/models.py)
 const ROLES = [
   { valor: 'alumno', texto: 'Alumno' },
   { valor: 'docente', texto: 'Docente' },
@@ -17,6 +26,7 @@ const ROLES = [
 const VACIO = { nombre_completo: '', email: '', contrasena: '', rol: 'alumno', numero_control: '', curp: '', cct: '' }
 
 export default function Usuarios() {
+  // usuario: yo -> se renombra para no confundir "el admin que está usando la página" con los de la tabla
   const { usuario: yo } = useAuth()
   const [usuarios, setUsuarios] = useState(null)
   const [form, setForm] = useState(null)          // null = formulario cerrado
@@ -31,7 +41,7 @@ export default function Usuarios() {
     e.preventDefault()
     try {
       const nuevo = await api('/usuarios/', { method: 'POST', datos: form })
-      setUsuarios([...usuarios, nuevo])
+      setUsuarios([...usuarios, nuevo])         // va al final (la lista está ordenada por fecha de registro)
       setForm(null)
       setAlerta({ tipo: 'success', texto: `Cuenta de ${nuevo.rol_display.toLowerCase()} creada para ${nuevo.nombre}.` })
     } catch (err) {
@@ -42,6 +52,7 @@ export default function Usuarios() {
   async function cambiarRol(u, rol) {
     try {
       const actualizado = await api(`/usuarios/${u.id}/rol/`, { method: 'PATCH', datos: { rol } })
+      // Reemplaza solo la fila del usuario cambiado (así cambia también el color del select)
       setUsuarios(usuarios.map((x) => (x.id === u.id ? actualizado : x)))
       setAlerta({ tipo: 'success', texto: `${u.nombre || u.username} ahora es ${actualizado.rol_display.toLowerCase()}.` })
     } catch (err) {
@@ -66,6 +77,7 @@ export default function Usuarios() {
     <>
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h1 className="h4 m-0">Gestión de usuarios activos</h1>
+        {/* Abre el formulario vacío y limpia errores de un intento anterior */}
         <button type="button" className="btn btn-oscuro btn-sm" onClick={() => { setForm({ ...VACIO }); setErrores({}) }}>
           <i className="bi bi-person-plus"></i> Nuevo usuario
         </button>
@@ -122,6 +134,7 @@ export default function Usuarios() {
         <table className="table tabla">
           <thead><tr><th>Nombre</th><th>Correo</th><th>No. de control</th><th>Tipo de cuenta</th><th>Fecha registro</th><th>Acciones</th></tr></thead>
           <tbody>
+            {/* Aquí map usa llaves { } porque antes del return se calcula "fijo" */}
             {usuarios.map((u) => {
               // Un superusuario de Django y tu propia cuenta no cambian de tipo
               const fijo = u.es_superusuario || u.id === yo.id
@@ -142,6 +155,7 @@ export default function Usuarios() {
                   </td>
                   <td>{formatearFecha(u.date_joined)}</td>
                   <td>
+                    {/* Los administradores no se pueden borrar: en lugar del botón se ve "Protegido" */}
                     {u.rol === 'admin' ? (
                       <span className="estado estado-protegido"><i className="bi bi-lock"></i> Protegido</span>
                     ) : (

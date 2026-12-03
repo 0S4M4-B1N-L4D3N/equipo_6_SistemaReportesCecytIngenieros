@@ -4,25 +4,37 @@
 //  - alumno: ve los reportes que le hicieron
 //  - tutor: ve todos, sin modificar
 //  - administrador: ve todos, puede hacer reportes y borrar
+//
+//  CÓMO FUNCIONA
+//  La misma página sirve para los 4 roles. Django decide QUÉ reportes devuelve
+//  GET /api/conducta/ (los hechos, los recibidos o todos); aquí solo se decide
+//  qué se muestra: formulario, columnas de la tabla y botón de borrar.
+//  1. Al abrir pide los reportes y, si puede reportar, la lista de alumnos (/api/alumnos/).
+//  2. Al enviar, Django pone como docente al usuario que inició sesión y revisa que
+//     el elegido sea alumno. El reporte nuevo se agrega arriba de la tabla.
+//  3. Al borrar, pide confirmación, llama DELETE y lo quita de la lista.
 // =====================================================================
 import { useEffect, useState } from 'react'
 import { api, formatearFecha, mensajeDeError } from '../api'
 import { useAuth } from '../contexto/AuthContext'
 import { Alerta, Campo, Cargando } from '../componentes/Comunes'
 
+// Opciones del select de gravedad (los valores son los mismos que GRAVEDADES en portal/models.py)
 const GRAVEDADES = [
   { valor: 'leve', texto: 'Leve' },
   { valor: 'moderada', texto: 'Moderada' },
   { valor: 'grave', texto: 'Grave' },
 ]
+// Formulario limpio: la gravedad empieza en "leve" (igual que el valor por defecto en Django)
 const VACIO = { alumno: '', asunto: '', gravedad: 'leve', descripcion: '' }
 
 export default function Conducta() {
   const { usuario } = useAuth()
+  // Banderas que deciden qué se muestra (Django vuelve a revisar los permisos de todos modos)
   const puedeReportar = usuario.rol === 'docente' || usuario.es_admin
   const esAlumno = usuario.rol === 'alumno'
 
-  const [reportes, setReportes] = useState(null)
+  const [reportes, setReportes] = useState(null)     // null = cargando; después, la lista
   const [alumnos, setAlumnos] = useState([])
   const [form, setForm] = useState(VACIO)
   const [errores, setErrores] = useState({})
@@ -30,6 +42,7 @@ export default function Conducta() {
 
   useEffect(() => {
     api('/conducta/').then(setReportes).catch((err) => setAlerta({ tipo: 'danger', texto: mensajeDeError(err) }))
+    // Solo docentes y admin piden la lista de alumnos (a los demás Django les respondería 403)
     if (puedeReportar) api('/alumnos/').then(setAlumnos).catch(() => {})
   }, [puedeReportar])
 
@@ -52,15 +65,18 @@ export default function Conducta() {
   }
 
   async function eliminar(r) {
+    // window.confirm abre el cuadro "Aceptar / Cancelar" del navegador; si cancela, no se hace nada
     if (!window.confirm(`¿Eliminar el reporte "${r.asunto}" de ${r.alumno_nombre}?`)) return
     try {
       await api(`/conducta/${r.id}/`, { method: 'DELETE' })
+      // filter deja todos los reportes menos el borrado
       setReportes(reportes.filter((x) => x.id !== r.id))
     } catch (err) {
       setAlerta({ tipo: 'danger', texto: mensajeDeError(err) })
     }
   }
 
+  // Título de la lista según el rol (dos condiciones seguidas: si alumno... si no, si docente... si no...)
   const titulo = esAlumno ? 'Reportes sobre mi comportamiento'
     : usuario.rol === 'docente' ? 'Reportes que he hecho' : 'Todos los reportes de conducta'
   const clase = (campo, base = 'form-control') => base + (errores[campo] ? ' is-invalid' : '')
@@ -83,6 +99,7 @@ export default function Conducta() {
                   <select id="alumno" name="alumno" className={clase('alumno', 'form-select')} value={form.alumno} onChange={cambiar}>
                     <option value="">Selecciona un alumno</option>
                     {alumnos.map((a) => (
+                      // Muestra "Nombre — número de control" para distinguir alumnos con el mismo nombre
                       <option key={a.id} value={a.id}>{a.nombre}{a.numero_control ? ` — ${a.numero_control}` : ''}</option>
                     ))}
                   </select>
@@ -114,6 +131,8 @@ export default function Conducta() {
               <table className="table tabla">
                 <thead>
                   <tr>
+                    {/* El alumno no necesita la columna Alumno (siempre es él) y el docente no necesita
+                        la columna Docente (siempre es él). Tutor y admin ven las dos. */}
                     {!esAlumno && <th>Alumno</th>}
                     {usuario.rol !== 'docente' && <th>Docente</th>}
                     <th>Asunto</th><th>Gravedad</th><th>Fecha</th>
@@ -129,6 +148,7 @@ export default function Conducta() {
                         <div className="fw-semibold">{r.asunto}</div>
                         <div className="small text-body-secondary">{r.descripcion}</div>
                       </td>
+                      {/* Clase gravedad-leve / -moderada / -grave: color en estilos.css */}
                       <td><span className={`gravedad gravedad-${r.gravedad}`}>{r.gravedad_display}</span></td>
                       <td>{formatearFecha(r.fecha)}</td>
                       {puedeReportar && (

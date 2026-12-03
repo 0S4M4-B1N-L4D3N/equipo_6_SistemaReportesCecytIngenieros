@@ -1,5 +1,12 @@
 #!/usr/bin/env python
-"""Django's command-line utility for administrative tasks."""
+"""Django's command-line utility for administrative tasks.
+
+Punto de entrada de los comandos de Django. Ejemplos:
+    python manage.py runserver        inicia la API en http://localhost:8000
+    python manage.py migrate          aplica las migraciones a la base de datos
+    python manage.py test             corre las pruebas
+    python manage.py createsuperuser  crea un administrador
+"""
 
 import os
 import sys
@@ -7,6 +14,7 @@ import sys
 
 def main():
     """Run administrative tasks."""
+    # Le dice a Django dónde está la configuración (plantillas_proyecto/settings.py)
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "plantillas_proyecto.settings")
     try:
         from django.core.management import execute_from_command_line

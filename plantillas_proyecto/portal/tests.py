@@ -1,6 +1,16 @@
 """Pruebas de la API del portal. Se corren con:  python manage.py test
 
 Cada prueba usa una base de datos temporal vacía; no toca db.sqlite3.
+
+CÓMO FUNCIONAN LAS PRUEBAS
+--------------------------
+- Cada clase hereda de APITestCase. Cada método que empieza con test_ es una prueba.
+- setUp() se ejecuta ANTES de cada prueba: crea los usuarios y datos que necesita.
+- Después de cada prueba la base de datos temporal se limpia, así una prueba no afecta a otra.
+- self.client es un "navegador falso" que hace peticiones a la API (get, post, patch, delete).
+- self.client.force_authenticate(usuario) hace las peticiones como ese usuario (sin token).
+- self.client.credentials(HTTP_AUTHORIZATION='Token ...') manda un token real.
+- assertEqual(a, b) / assertIn / assertTrue... fallan la prueba si no se cumple la condición.
 """
 from django.contrib.auth.models import User
 from rest_framework.test import APITestCase
@@ -19,13 +29,16 @@ class PortalApiTests(APITestCase):
         self.ubicacion = Ubicacion.objects.first()
 
     def como(self, usuario):
+        """Atajo: las siguientes peticiones se hacen como este usuario."""
         self.client.force_authenticate(usuario)
 
     def test_sin_token_no_hay_acceso(self):
+        """Sin token, la API responde 401."""
         for url in ['/api/servicios/', '/api/incidencias/', '/api/resumen/', '/api/estadisticas/']:
             self.assertEqual(self.client.get(url).status_code, 401, url)
 
     def test_alumno_crea_y_ve_solo_sus_reportes(self):
+        """El alumno crea reportes (siempre "pendiente") y no ve los de otros (404)."""
         self.como(self.ana)
         r = self.client.post('/api/incidencias/', {'titulo': 'Silla rota', 'descripcion': 'x',
                                                     'servicio': self.servicio.id, 'ubicacion': self.ubicacion.id,
@@ -39,6 +52,7 @@ class PortalApiTests(APITestCase):
         self.assertEqual(self.client.get(f'/api/incidencias/{incidencia.id}/').status_code, 404)
 
     def test_reporte_valida_campos(self):
+        """Campos obligatorios y servicio inactivo al crear un reporte."""
         self.como(self.ana)
         r = self.client.post('/api/incidencias/', {'titulo': '', 'descripcion': ''})
         self.assertEqual(r.status_code, 400)
@@ -50,6 +64,7 @@ class PortalApiTests(APITestCase):
         self.assertIn('servicio', r.data)
 
     def test_alumno_no_hace_cosas_de_admin(self):
+        """Un alumno recibe 403 en todas las acciones de administrador."""
         incidencia = Incidencia.objects.create(usuario=self.ana, titulo='t', descripcion='d',
                                                servicio=self.servicio, ubicacion=self.ubicacion)
         self.como(self.ana)
@@ -61,6 +76,7 @@ class PortalApiTests(APITestCase):
         self.assertEqual(self.client.get('/api/estadisticas/').status_code, 403)
 
     def test_servicios_activos_y_busqueda(self):
+        """El alumno solo ve servicios activos; ?q= busca por nombre; el admin ve todos."""
         Servicio.objects.filter(nombre='Enfermería').update(activo=False)
         self.como(self.ana)
         self.assertEqual(len(self.client.get('/api/servicios/').data), 3)
@@ -69,6 +85,7 @@ class PortalApiTests(APITestCase):
         self.assertEqual(len(self.client.get('/api/servicios/').data), 4)
 
     def test_admin_gestiona_todo(self):
+        """El admin cambia estados, crea servicios y ubicaciones, ve estadísticas y borra usuarios."""
         incidencia = Incidencia.objects.create(usuario=self.ana, titulo='t', descripcion='d',
                                                servicio=self.servicio, ubicacion=self.ubicacion)
         Sugerencia.objects.create(usuario=self.beto, titulo='Huerto', propuesta='p')
@@ -87,6 +104,7 @@ class PortalApiTests(APITestCase):
         self.assertFalse(Sugerencia.objects.exists())    # se borran sus sugerencias (CASCADE)
 
     def test_resumen_del_panel(self):
+        """Los contadores de /api/resumen/ cuentan solo lo del usuario."""
         Incidencia.objects.create(usuario=self.ana, titulo='t', descripcion='d', servicio=self.servicio, ubicacion=self.ubicacion)
         self.como(self.ana)
         self.assertEqual(self.client.get('/api/resumen/').data, {'incidencias': 1, 'sugerencias': 0, 'conducta': 0})
@@ -99,6 +117,7 @@ class RolesApiTests(APITestCase):
         self.alumno = User.objects.create_user('ana@x.com', 'ana@x.com', 'Clave12345!', first_name='Ana')
 
     def test_admin_crea_cuentas_de_cada_tipo(self):
+        """POST /api/usuarios/ crea cuentas de alumno, docente, tutor y admin."""
         self.client.force_authenticate(self.superusuario)
         for rol in ['alumno', 'docente', 'tutor', 'admin']:
             r = self.client.post('/api/usuarios/', {'nombre_completo': rol, 'email': f'{rol}@x.com', 'contrasena': 'Clave12345!', 'rol': rol})
@@ -117,6 +136,7 @@ class RolesApiTests(APITestCase):
                          {'alumno': 2, 'docente': 2, 'tutor': 1, 'admin': 2})
 
     def test_admin_por_rol_tiene_permisos_de_admin(self):
+        """Una cuenta con rol admin (sin ser superusuario) entra a todo lo de admin."""
         self.client.force_authenticate(self.superusuario)
         self.client.patch(f'/api/usuarios/{self.alumno.id}/rol/', {'rol': 'admin'})
         self.client.force_authenticate(self.alumno)
@@ -124,6 +144,7 @@ class RolesApiTests(APITestCase):
         self.assertEqual(self.client.get('/api/auth/perfil/').data['es_admin'], True)
 
     def test_docente_y_tutor_no_son_admin(self):
+        """Docente y tutor reciben 403 en las rutas de administrador."""
         for rol in ['docente', 'tutor']:
             self.alumno.perfil.rol = rol
             self.alumno.perfil.save()
@@ -132,6 +153,7 @@ class RolesApiTests(APITestCase):
             self.assertEqual(self.client.get('/api/servicios/').status_code, 200)
 
     def test_reglas_al_cambiar_rol_y_borrar(self):
+        """No se cambia el rol propio ni el de un superusuario, ni se borran administradores."""
         self.client.force_authenticate(self.superusuario)
         r = self.client.patch(f'/api/usuarios/{self.alumno.id}/rol/', {'rol': 'tutor'})
         self.assertEqual((r.data['rol'], r.data['rol_display']), ('tutor', 'Tutor'))
@@ -161,6 +183,7 @@ class TutorTests(APITestCase):
         self.client.force_authenticate(self.tutor)
 
     def test_tutor_ve_todo(self):
+        """El tutor ve los reportes y sugerencias de todos, y los totales en el panel."""
         self.assertEqual(len(self.client.get('/api/incidencias/').data), 1)
         self.assertEqual(self.client.get(f'/api/incidencias/{self.incidencia.id}/').data['usuario_nombre'], 'Ana')
         self.assertEqual(len(self.client.get('/api/sugerencias/').data), 1)
@@ -169,6 +192,7 @@ class TutorTests(APITestCase):
         self.assertEqual(self.client.get('/api/ubicaciones/').status_code, 200)
 
     def test_tutor_no_modifica_nada(self):
+        """El tutor recibe 403 al crear, editar o borrar cualquier cosa."""
         servicio, ubicacion = Servicio.objects.first(), Ubicacion.objects.first()
         r = self.client.post('/api/incidencias/', {'titulo': 'x', 'descripcion': 'y', 'servicio': servicio.id, 'ubicacion': ubicacion.id})
         self.assertEqual(r.status_code, 403)
@@ -183,6 +207,7 @@ class TutorTests(APITestCase):
         self.assertEqual(Incidencia.objects.count(), 1)
 
     def test_alumno_sigue_viendo_solo_lo_suyo(self):
+        """Que exista un tutor no cambia lo que ve un alumno."""
         otro = User.objects.create_user('b@x.com', 'b@x.com', 'Clave12345!')
         self.client.force_authenticate(otro)
         self.assertEqual(len(self.client.get('/api/incidencias/').data), 0)
@@ -207,12 +232,14 @@ class ReporteConductaTests(APITestCase):
         self.admin = User.objects.create_superuser('admin', 'admin@x.com', 'Clave12345!')
 
     def reportar(self, docente, alumno, **extra):
+        """Atajo: el docente hace un reporte de conducta al alumno (extra cambia cualquier campo)."""
         self.client.force_authenticate(docente)
         datos = {'alumno': alumno.id, 'asunto': 'Uso de celular', 'descripcion': 'Usó el celular en clase.', 'gravedad': 'leve'}
         datos.update(extra)
         return self.client.post('/api/conducta/', datos)
 
     def test_docente_reporta_y_cada_quien_ve_lo_suyo(self):
+        """El docente ve los reportes que hizo; el alumno, los que recibió."""
         r = self.reportar(self.profe, self.ana, gravedad='moderada')
         self.assertEqual(r.status_code, 201)
         self.assertEqual((r.data['docente_nombre'], r.data['alumno_nombre'], r.data['gravedad_display']), ('Profe', 'Ana', 'Moderada'))
@@ -234,6 +261,7 @@ class ReporteConductaTests(APITestCase):
         self.assertEqual(self.client.get('/api/estadisticas/').data['conducta'], 2)
 
     def test_quien_no_puede_reportar(self):
+        """Alumno y tutor reciben 403 al intentar hacer un reporte de conducta."""
         for quien in (self.ana, self.tutor):
             r = self.reportar(quien, self.beto)
             self.assertEqual(r.status_code, 403)
@@ -241,6 +269,7 @@ class ReporteConductaTests(APITestCase):
         self.assertEqual(self.client.get('/api/alumnos/').status_code, 403)
 
     def test_validaciones(self):
+        """Solo se reporta a alumnos, la gravedad debe ser válida y los campos son obligatorios."""
         self.assertIn('alumno', self.reportar(self.profe, self.profe2).data)        # solo a alumnos
         self.assertIn('gravedad', self.reportar(self.profe, self.ana, gravedad='x').data)
         self.client.force_authenticate(self.profe)
@@ -249,6 +278,7 @@ class ReporteConductaTests(APITestCase):
         self.assertEqual([a['nombre'] for a in self.client.get('/api/alumnos/').data], ['Ana', 'Beto'])
 
     def test_borrar(self):
+        """Un docente solo borra sus reportes (otro docente ni los ve) y el alumno no puede borrar."""
         reporte = self.reportar(self.profe, self.ana).data['id']
         self.client.force_authenticate(self.profe2)                                   # otro docente: no lo ve
         self.assertEqual(self.client.delete(f'/api/conducta/{reporte}/').status_code, 404)

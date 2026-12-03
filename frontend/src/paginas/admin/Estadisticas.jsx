@@ -1,12 +1,18 @@
 // =====================================================================
 //  Administración · Estadísticas (/administracion)
 //  Totales de GET /api/estadisticas/, incluidos los usuarios por tipo de cuenta.
+//
+//  CÓMO FUNCIONA
+//  Django manda un objeto con los totales, por ejemplo { usuarios: 4, servicios: 4, ... }.
+//  METRICAS dice qué tarjeta y qué barra dibujar para cada clave, así no se repite
+//  el mismo HTML seis veces: se recorre la lista con .map().
 // =====================================================================
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../api'
 import { Cargando } from '../../componentes/Comunes'
 
+// clave = nombre del dato en la respuesta de Django; color = color de Bootstrap para la barra
 const METRICAS = [
   { clave: 'usuarios', nombre: 'Total de usuarios', color: 'primary' },
   { clave: 'servicios', nombre: 'Total servicios', color: 'success' },
@@ -16,6 +22,7 @@ const METRICAS = [
   { clave: 'conducta', nombre: 'Total reportes de conducta', color: 'secondary' },
 ]
 
+// Para las etiquetas de "usuarios por tipo de cuenta" (datos.por_rol)
 const ROLES = [
   { valor: 'alumno', texto: 'Alumnos' },
   { valor: 'docente', texto: 'Docentes' },
@@ -32,7 +39,9 @@ export default function Estadisticas() {
 
   if (!datos) return <Cargando />
 
+  // reduce suma todos los totales: 0 + usuarios + servicios + ...
   const total = METRICAS.reduce((suma, m) => suma + datos[m.clave], 0)
+  // Porcentaje de cada métrica sobre el total (si el total es 0 se evita dividir entre 0)
   const porcentaje = (valor) => (total ? Math.round((valor / total) * 100) : 0)
 
   return (
@@ -54,6 +63,7 @@ export default function Estadisticas() {
       <div className="tarjeta p-3 mb-4 d-flex flex-wrap gap-3 align-items-center">
         <span className="etiqueta-chica">Usuarios por tipo de cuenta:</span>
         {ROLES.map((r) => (
+          // ?? 0: si ese rol no viene en la respuesta, muestra 0
           <span key={r.valor} className={`rol rol-${r.valor}`}>{r.texto}: {datos.por_rol?.[r.valor] ?? 0}</span>
         ))}
       </div>
@@ -66,6 +76,7 @@ export default function Estadisticas() {
               <span>{m.nombre}</span>
               <span>{datos[m.clave]} ({porcentaje(datos[m.clave])} %)</span>
             </div>
+            {/* Barra de progreso de Bootstrap: el ancho es el porcentaje */}
             <div className="progress mb-3" style={{ height: '.6rem' }}>
               <div className={`progress-bar bg-${m.color}`} style={{ width: `${porcentaje(datos[m.clave])}%` }}></div>
             </div>
