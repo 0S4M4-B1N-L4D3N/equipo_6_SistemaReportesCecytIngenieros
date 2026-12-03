@@ -1,0 +1,10 @@
+# Python / Django
+.venv/
+__pycache__/
+*.pyc
+plantillas_proyecto/staticfiles/
+
+# React / Vite
+frontend/node_modules/
+frontend/dist/
+frontend/.env

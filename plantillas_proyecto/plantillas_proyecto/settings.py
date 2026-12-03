@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -20,12 +21,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-s_ome3cy7_zr#(es7nm3qe4f$ji6ead70*#4o$28h@rybakt)u"
+# En producción se define la variable de entorno DJANGO_SECRET_KEY con una clave propia
+SECRET_KEY = os.environ.get(
+    "DJANGO_SECRET_KEY", "django-insecure-s_ome3cy7_zr#(es7nm3qe4f$ji6ead70*#4o$28h@rybakt)u"
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
 
 # Application definition
@@ -37,15 +41,17 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    # API
+    "rest_framework",
+    "rest_framework.authtoken",
+    "corsheaders",
+    # Apps del proyecto
     "cuentas1",
-    "noticias1",
     "portal",
 ]
-LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'panel'
-LOGOUT_REDIRECT_URL = 'home'
 
 MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",   # debe ir arriba: permite que React (otro puerto) use la API
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -56,11 +62,11 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = "plantillas_proyecto.urls"
-import os
+
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        'DIRS': [os.path.join(BASE_DIR, 'templates')],
+        "DIRS": [],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -121,8 +127,23 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = "static/"
-# Carpeta static/ en la raíz del proyecto (css/styles.css y js/script.js)
-STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"   # para "collectstatic" (estilos del /admin/)
+
+
+# Django REST Framework: toda la API pide token, salvo las vistas marcadas con AllowAny
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+}
+
+# CORS: direcciones desde donde React puede llamar a la API (Vite usa el puerto 5173)
+CORS_ALLOWED_ORIGINS = os.environ.get(
+    "DJANGO_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+).split(",")
 
 
 # Email

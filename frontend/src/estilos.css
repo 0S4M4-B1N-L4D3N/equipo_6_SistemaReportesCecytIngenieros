@@ -1,0 +1,160 @@
+/* =====================================================
+   CECYTOS WEB REPORTES E INCIDENCIAS — estilos propios (van después de Bootstrap)
+   ===================================================== */
+
+/* Colores del diseño */
+:root {
+  --fondo: #dcdbdd;
+  --tarjeta: #ecebed;
+  --linea: #cfcdd2;
+  --oscuro: #1f1b24;
+  --ciruela: #2a1233;
+  --rosa: #ecc9db;
+  --rosa-suave: #e3cfd9;
+  --rosa-texto: #9b3f6c;
+}
+
+body {
+  background: var(--fondo);
+  color: var(--oscuro);
+  font-size: .95rem;
+}
+
+/* ---------- Barra superior ---------- */
+.topbar { border-bottom: 1px solid var(--linea); }
+.topbar .marca { font-weight: 800; color: var(--ciruela); text-decoration: none; }
+@media (max-width: 576px) { .topbar .marca { font-size: .8rem; } }
+.topbar .nav-link {
+  font-size: .72rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #6d6872;
+  border: 0;
+  background: none;
+}
+.topbar .nav-link.active { color: var(--oscuro); border-bottom: 2px solid var(--rosa-texto); }
+
+/* ---------- Botones ---------- */
+.btn-oscuro { background: var(--oscuro); color: #fff; }
+.btn-oscuro:hover { background: #000; color: #fff; }
+.btn-rosa { background: var(--rosa); color: var(--ciruela); font-weight: 700; }
+.btn-rosa:hover { background: #f5dbe8; }
+.btn-linea { background: #f4f3f5; border: 1px solid var(--linea); font-size: .8rem; }
+
+/* ---------- Formularios ---------- */
+.form-label { font-size: .8rem; color: #6d6872; }
+
+/* ---------- Tarjetas ---------- */
+.tarjeta {
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+  border-radius: .6rem;
+}
+.tarjeta-link {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 7rem;
+  padding: 1rem;
+  color: var(--oscuro);
+  text-decoration: none;
+}
+.tarjeta-link:hover { border-color: var(--rosa-texto); color: var(--oscuro); }
+.icono-rosa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: .45rem;
+  background: var(--rosa-suave);
+  color: var(--rosa-texto);
+  flex-shrink: 0;
+}
+.icono-rosa.grande { width: 3.2rem; height: 3.2rem; font-size: 1.3rem; }
+.numero-grande { font-size: 2.6rem; font-weight: 800; }
+.etiqueta-chica { font-size: .78rem; color: #6d6872; }
+.texto-rosa { color: #8e7896; }
+
+/* ---------- Inicio ---------- */
+.hero {
+  background: var(--ciruela);
+  color: #fff;
+  border-radius: 1rem;
+  padding: 8rem 3rem;
+}
+.hero h1 { font-size: 3rem; font-weight: 800; }
+
+/* ---------- Etiquetas de estado ---------- */
+.estado { padding: .2rem .6rem; border-radius: 1rem; font-size: .72rem; font-weight: 600; }
+.estado-pendiente  { background: #f3e2c4; color: #8a5a14; }
+.estado-en_proceso { background: #cfe3ea; color: #2b6478; }
+.estado-resuelto   { background: #d5ead9; color: #2f6b3f; }
+.estado-protegido  { background: #e2dfe5; color: #6d6872; }
+
+/* Selector de estado en la tabla de problemas (mismos colores) */
+.select-estado { width: auto; border: 0; border-radius: 1rem; font-size: .75rem; font-weight: 600; }
+.sel-pendiente  { background-color: #f3e2c4; color: #8a5a14; }
+.sel-en_proceso { background-color: #cfe3ea; color: #2b6478; }
+.sel-resuelto   { background-color: #d5ead9; color: #2f6b3f; }
+
+/* ---------- Tablas ---------- */
+.tabla { margin: 0; --bs-table-bg: transparent; }
+.tabla th { font-size: .7rem; text-transform: uppercase; color: #6d6872; }
+.tabla td, .tabla th { padding: .8rem 1rem; vertical-align: middle; }
+.acciones { display: flex; gap: .3rem; }
+.btn-icono { border: 0; background: none; color: #6d6872; padding: .25rem .4rem; border-radius: .4rem; }
+.btn-icono:hover { background: var(--rosa-suave); color: var(--rosa-texto); }
+.btn-icono.peligro:hover { background: #f5d5d5; color: #b02a37; }
+
+/* ---------- Administración (menú lateral) ---------- */
+.admin-layout { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: #e4e3e6;
+  border-right: 1px solid var(--linea);
+  padding: 1.5rem .75rem;
+  display: flex;
+  flex-direction: column;
+}
+.sidebar .titulo-seccion { font-size: .65rem; letter-spacing: .15em; color: #6d6872; padding: 0 .75rem .75rem; }
+.sidebar a { display: block; padding: .5rem .75rem; border-radius: .45rem; color: var(--oscuro); text-decoration: none; }
+.sidebar a:hover { background: var(--fondo); }
+.sidebar a.active { background: var(--rosa-suave); color: var(--rosa-texto); font-weight: 600; }
+.sidebar .volver { margin-top: auto; border-top: 1px solid var(--linea); padding-top: 1rem; }
+.admin-contenido { flex: 1; padding: 2rem; min-width: 0; }
+
+.banner-bienvenida {
+  display: block;
+  background: var(--rosa-suave);
+  color: var(--rosa-texto);
+  letter-spacing: .4em;
+  font-weight: 700;
+  text-align: center;
+  padding: 1rem;
+  border-radius: .6rem;
+  text-decoration: none;
+}
+
+/* En celular el menú lateral se pone arriba */
+@media (max-width: 767px) {
+  .admin-layout { flex-direction: column; }
+  .sidebar { width: 100%; }
+  .hero { padding: 4rem 1.5rem; }
+  .hero h1 { font-size: 2rem; }
+}
+
+/* ---------- Etiquetas de tipo de cuenta (rol) ---------- */
+.rol { padding: .2rem .6rem; border-radius: 1rem; font-size: .72rem; font-weight: 600; white-space: nowrap; }
+.rol-alumno  { background-color: #dfe7f5; color: #2f4f86; }
+.rol-docente { background-color: #d5ead9; color: #2f6b3f; }
+.rol-tutor   { background-color: #f3e2c4; color: #8a5a14; }
+.rol-admin   { background-color: var(--rosa-suave); color: var(--rosa-texto); }
+.select-rol { width: auto; border: 0; border-radius: 1rem; font-size: .75rem; font-weight: 600; }
+
+/* ---------- Gravedad de los reportes de conducta ---------- */
+.gravedad { padding: .2rem .6rem; border-radius: 1rem; font-size: .72rem; font-weight: 600; white-space: nowrap; }
+.gravedad-leve     { background: #dfe7f5; color: #2f4f86; }
+.gravedad-moderada { background: #f3e2c4; color: #8a5a14; }
+.gravedad-grave    { background: #f5d5d5; color: #a12a36; }
